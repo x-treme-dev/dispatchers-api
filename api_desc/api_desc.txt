@@ -1,0 +1,4 @@
+Описание API:
+Обращение к endpints вернет:
+GET-запрос на http://api.domain.name:port/api/v1/tickets вернет все заявки
+
