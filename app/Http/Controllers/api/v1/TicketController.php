@@ -29,6 +29,11 @@ class TicketController extends Controller
     public function store(StoreTicketRequest $request)
     {
         //
+        Ticket::create($request->all());
+         return response()->json([
+        'message' => 'Ticket created successfully',
+        'status' => 201
+        ], 201);
     }
 
     /**
@@ -37,6 +42,7 @@ class TicketController extends Controller
     public function show(Ticket $ticket)
     {
         //
+        return $ticket;
     }
 
     /**
@@ -45,6 +51,8 @@ class TicketController extends Controller
     public function update(UpdateTicketRequest $request, Ticket $ticket)
     {
         //
+        $ticket->update($request->all());
+        return $ticket;
     }
 
     /**
@@ -53,5 +61,9 @@ class TicketController extends Controller
     public function destroy(Ticket $ticket)
     {
         //
+        $ticket->delete();
+        return response()->json([
+            'message' => 'ticket removed'
+        ]);
     }
 }

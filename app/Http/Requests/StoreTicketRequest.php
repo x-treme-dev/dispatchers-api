@@ -12,7 +12,7 @@ class StoreTicketRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -20,10 +20,26 @@ class StoreTicketRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+
+     //validation
     public function rules(): array
     {
-        return [
-            //
+       return [
+            'filial_id' => 'nullable',
+            'date'=>'required',
+            'time'=>'required',
+            'type'=>'required',
+            'description' => 'required',
+            'radio' => 'nullable',
+            'phone' => 'nullable',
+            'district' => 'nullable',
+            'city' => 'required_without:addressmap',
+            'street' => 'required_without:addressmap',
+            'building' => 'nullable',
+            'addressmap' => 'required_without:city,street',
+            'notes' => 'nullable',
+            'cityarea' => 'nullable',
+            'image' => 'nullable|mimes:jpeg,png,jpg',
         ];
     }
 }
