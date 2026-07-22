@@ -25,7 +25,8 @@ class StoreTicketRequest extends FormRequest
     public function rules(): array
     {
        return [
-            'filial_id' => 'nullable',
+            // поле filial_id должно соответствовать полю id в таблице filials 
+            'filial_id' => ['required', 'exists:filials,id'],
             'date'=>'required',
             'time'=>'required',
             'type'=>'required',

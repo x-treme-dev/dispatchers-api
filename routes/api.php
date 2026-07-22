@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\api\v1\TicketController;
+use App\Http\Controllers\api\v1\FilialController;
 
 
 Route::get('/user', function (Request $request) {
@@ -14,4 +15,5 @@ Route::get('/user', function (Request $request) {
 // 
 Route::prefix('v1')->group(function(){
     Route::apiResource('tickets', TicketController::class);
+     Route::apiResource('filials', FilialController::class);
 });

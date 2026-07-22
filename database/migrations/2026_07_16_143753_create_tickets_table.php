@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('tickets', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('filial_id')->nullable();// временно nullable, потом при составлении заявки будет приствоен id филиала
-            //$table->foreign('filial_id')->references('id')->on('filials')->onDelete('cascade');
+            $table->foreign('filial_id')->references('id')->on('filials')->onDelete('cascade');
             $table->string('date');
             $table->string('time');
             $table->string('service')->default('Водопровод');
