@@ -12,4 +12,6 @@ class Filial extends Model
     public function tapwatertickets(){
         return $this->hasMany(TapWaterTicket::class);
     }
+
+    protected $hidden = ['createsd_at', 'updated_at'];
 }

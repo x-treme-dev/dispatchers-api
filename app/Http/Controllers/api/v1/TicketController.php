@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTicketRequest;
 use App\Http\Requests\UpdateTicketRequest;
 use App\Models\Ticket;
+use App\Http\Resources\V1\TicketResource;
+use Illuminate\Http\Request;
 
 class TicketController extends Controller
 {
@@ -14,13 +16,10 @@ class TicketController extends Controller
      */
     public function index()
     {
-        //
-        /*
-        return response()-> json([
-            'message' => 'ticket test',
-             'status' => 200
-            ]); */
-        return Ticket::all();
+       
+         //return TicketResource::collection(Ticket::all());
+          $tickets = Ticket::paginate(5);
+          return TicketResource::collection($tickets);
     }
 
     /**
@@ -28,12 +27,7 @@ class TicketController extends Controller
      */
     public function store(StoreTicketRequest $request)
     {
-        //
-        Ticket::create($request->all());
-         return response()->json([
-        'message' => 'Ticket created successfully',
-        'status' => 201
-        ], 201);
+         return new TicketResource(Ticket::create($request->all()));
     }
 
     /**
@@ -42,7 +36,7 @@ class TicketController extends Controller
     public function show(Ticket $ticket)
     {
         //
-        return $ticket;
+         return new TicketResource($ticket);
     }
 
     /**
@@ -52,7 +46,7 @@ class TicketController extends Controller
     {
         //
         $ticket->update($request->all());
-        return $ticket;
+        return new TicketResource($ticket);
     }
 
     /**

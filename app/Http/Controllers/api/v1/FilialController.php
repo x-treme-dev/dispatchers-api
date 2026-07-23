@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api\v1;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Filial;
+use App\Http\Resources\V1\FilialResource;
 
 class FilialController extends Controller
 {
@@ -14,7 +15,7 @@ class FilialController extends Controller
     public function index()
     {
         //
-        return Filial::all();
+        return FilialResource::collection(Filial::all());
     }
 
     /**

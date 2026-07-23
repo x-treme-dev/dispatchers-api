@@ -1,5 +1,27 @@
 Описание API:
-Обращение к endpints вернет:
-GET-запрос на http://api.domain.name:port/api/v1/tickets вернет все заявки
 
-POST-запрос на http://api.domain.name:port/api/v1/tickets добавит новую заявку в БД
+Заявки:
+1. Вернуть все заявки - GET-запрос на http://api.domain.name:port/api/v1/tickets 
+
+2. Добавить новую заявку в БД - POST-запрос на http://api.domain.name:port/api/v1/tickets 
+
+3. Просмотр заявки по id - GET-запрос на http://api.domain.name:port/api/v1/tickets/1
+
+4. Обновление заявки - PUT -запрос на http://api.domain.name:port/api/v1/tickets/1
+
+5. Удаление заявки - DELETE-запрос на http://api.domain.name:port/api/v1/tickets/1
+
+
+Филиалы + идентификаторы:
+Получить список филиалов и идентификаторов -  GET-запрос на http://api.domain.name:port/api/v1/filials
+
+
+
+
+
+
+
+
+
+
+
