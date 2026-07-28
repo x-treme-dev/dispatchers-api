@@ -29,6 +29,7 @@ class StoreTicketRequest extends FormRequest
             'filial_id' => ['required', 'exists:filials,id'],
             'date'=>'required',
             'time'=>'required',
+            'service' => 'required',
             'type'=>'required',
             'description' => 'required',
             'radio' => 'nullable',
