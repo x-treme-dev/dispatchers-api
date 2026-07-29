@@ -86,7 +86,8 @@ return [
     |
     */
 
-    'prefix' => 'api',
+    //'prefix' => 'api',
+    'prefix' => 'auth',
 
     'domain' => null,
 
