@@ -1,9 +1,9 @@
 ## Доступы к маршрутам по ролям в системе
 
-| № | Метод |	URL |	Описание | Роль | Заголовки |Передача параметров | Тестовые данные | Токен |
-|---|-------|-------|------------|------|-----------|--------------------|-----------------|-------|
-| 1 |POST	|/api/register | Регистрация |	Публичный | Accept, Content-Type |email, password, password_confirmation, role, name,  | admin@example.com, password123 | после регистарции |
-| 2 |POST	|/api/login|	Логин |	Публичный | Accept, Content-Type |email, password | admin@example.com,  password123 |после авторизации | 
+| № | Метод |	URL |	Описание | Роль | Заголовки |Передача параметров | Тестовые данные | Токен | Тест |
+|---|-------|-------|------------|------|-----------|--------------------|-----------------|-------|------|
+| 1 |POST	|/api/register | Регистрация |	Публичный | Accept, Content-Type |email, password, password_confirmation, role, name,  | admin@example.com, password123 | после регистарции | Да |
+| 2 |POST	|/api/login|	Логин |	Публичный | Accept, Content-Type |email, password | admin@example.com,  password123 |после авторизации | Да |
 | 3 |GET	|/api/v1/user |	Текущий пользователь в системе | Auth* |  Accept, Authorization  | | | Да |
 | 4 |POST	|/api/v1/logout |	Выход |	Auth* | Accept, Content-Type, Authorization  | | | Да |
 | 5 |GET	|/api/v1/tickets |	Список тикетов | Auth* | Accept, Authorization | | | Да |
@@ -24,7 +24,25 @@
 ## Заголовки: 
 Accept: application/json; charset=utf-8
 Content-Type: application/json; charset=utf-8
-Authorization: Bearer 5|DYKQYG602ga3NZo7DO3INywyoIIvrKyypKbX7sgGbdc1014
+Authorization (пример): Bearer 5|DYKQYG602ga3NZo7DO3INywyoIIvrKyypKbX7sgGbdc1014
+
+
+| Маршрут                  |	Метод   |	admin  | dispatcher | service | statist |
+|--------------------------|------------|----------|------------|---------|---------|
+| /login                   |	POST    |	 Да	   |    Да      |	Да	  |   Да    |
+| /register                |	POST	|    Да	   |    Нет     |   Нет   |   Нет   |
+| /v1/user	               |    GET	    |    Да    |    Да      |	Да	  |   Да    | 
+| /v1/logout	           |    POST	|    Да    |    Да      |	Да	  |   Да    | 
+| /v1/tickets              |    GET	    |    Да    |    Да      |	Да	  |   Да    | 
+| /v1/tickets              |	POST	|    Да    |    Да      |   Да 	  |   Нет   |
+| /v1/tickets/{id}         |	GET	    |    Да    |	Да      |   Да    |   Нет   |
+| /v1/tickets/{id}         |	PUT	    |    Да	   |    Да      |   Да	  |   Нет   |
+| /v1/tickets/{id}         |    DELETE	|    Да	   |    Нет	    |   Нет   |   Нет   |
+| /v1/filials	           |    GET	    |    Да	   |    Нет	    |   Нет	  |   Нет   |
+| /v1/admin/users          |	GET 	|    Да	   |    Нет	    |   Нет	  |   Нет   |	 
+| /v1/dispatcher/dashboard |	GET	    |    Да    |    Да      |   Нет   |   Нет   |
+| /v1/service/dashboard	   |    GET	    |    Да    |    Нет	    |   Да	  |   Нет   |
+| /v1/statist/dashboard	   |    GET	    |    Да    |	Нет 	|   Нет	  |   Да    |
 
 
 

@@ -11,23 +11,19 @@ class AdminUserSeeder extends Seeder
     /**
      * Run the database seeds.
      */
-    public function run(): void
+     public function run(): void
     {
-        // Проверяем, существует ли уже админ
-        $admin = User::where('email', 'admin@example.com')->first();
-        
-        if (!$admin) {
+        // Создаем админа только если нет пользователей
+        if (User::count() === 0) {
             User::create([
                 'name' => 'Admin',
                 'email' => 'admin@example.com',
-                'password' => Hash::make('password123'), // Измените на более безопасный пароль!
+                'password' => Hash::make('password123'),
                 'role' => 'admin',
                 'email_verified_at' => now(),
             ]);
             
-            $this->command->info('Admin user created successfully!');
-        } else {
-            $this->command->info('Admin user already exists!');
+            $this->command->info('✅ Admin created: admin@example.com / password123');
         }
     }
 }

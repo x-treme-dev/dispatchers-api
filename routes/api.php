@@ -7,77 +7,55 @@ use App\Http\Controllers\api\v1\FilialController;
 use App\Http\Controllers\api\v1\AuthController;
 use App\Http\Controllers\api\v1\AdminController;
 
-/*
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-*/
-
-// Публичные маршруты (авторизация)
+// ========== ПУБЛИЧНЫЕ МАРШРУТЫ ==========
 Route::post('/login', [AuthController::class, 'login'])->name('api.login');
-//Route::post('/login', [AuthController::class, 'login'])->name('api.login')->middleware('api');
 Route::post('/register', [AuthController::class, 'register'])->name('api.register');
 
-// API v1 с авторизацией
+// ========== API V1 С АВТОРИЗАЦИЕЙ ==========
 Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:api'])->group(function(){
     
-    // Публичные маршруты
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
-    
+    // ===== ПРОФИЛЬ =====
+    Route::get('/user', fn(Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
 
-      // Маршруты только для роли admin
-    Route::middleware('role:admin')->group(function () {
-        // users
-        Route::get('/admin/users', [AdminController::class, 'index']);
-        Route::post('/admin/users', [AdminController::class, 'store']);
-        Route::put('/admin/users/{id}', [AdminController::class, 'update']);
-        Route::delete('/admin/users/{id}', [AdminController::class, 'destroy']);
-        // tickets
-        Route::delete('/tickets/{id}', [TicketController::class, 'destroy']);
-        Route::apiResource('filials', FilialController::class);
-    });
+    // ===== ТИКЕТЫ =====
+    // Все могут просматривать список
+    Route::get('/tickets', [TicketController::class, 'index'])
+        ->middleware('role:admin,dispatcher,service,statist');
     
-    Route::middleware('role:admin,dispatcher,sevice')->group(function () {
+    // Admin, Dispatcher, Service могут создавать, просматривать и обновлять
+    Route::middleware('role:admin,dispatcher,service')->group(function () {
         Route::post('/tickets', [TicketController::class, 'store']);
         Route::get('/tickets/{id}', [TicketController::class, 'show']);
         Route::put('/tickets/{id}', [TicketController::class, 'update']);
     });
+    
+    // Только Admin может удалять
+    Route::delete('/tickets/{id}', [TicketController::class, 'destroy'])
+        ->middleware('role:admin');
 
-    Route::middleware('role:admin,dispatcher,sevice,statist')->group(function () {
-        Route::get('/tickets', [TicketController::class, 'index']);
+    // ===== ФИЛИАЛЫ (только Admin) =====
+    Route::apiResource('filials', FilialController::class)
+        ->middleware('role:admin');
+
+    // ===== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ (только Admin) =====
+    Route::prefix('admin')->middleware('role:admin')->group(function () {
+        Route::get('/users', [AdminController::class, 'index']);
+        Route::post('/users', [AdminController::class, 'store']);
+        Route::put('/users/{id}', [AdminController::class, 'update']);
+        Route::delete('/users/{id}', [AdminController::class, 'destroy']);
     });
 
-    // Маршруты только для Dispatcher
-    Route::middleware('role:dispatcher')->group(function () {
-        Route::get('/dispatcher/dashboard', function () {
-            return response()->json(['message' => 'Dispatcher dashboard']);
-        });
-        // Дополнительные маршруты для диспетчера
-
+    // ===== ДАШБОРДЫ =====
+    Route::middleware('role:dispatcher')->get('/dispatcher/dashboard', function () {
+        return response()->json(['message' => 'Dispatcher dashboard']);
     });
     
-    // Маршруты только для Service
-    Route::middleware('role:service')->group(function () {
-        Route::get('/service/dashboard', function () {
-            return response()->json(['message' => 'Service dashboard']);
-        });
+    Route::middleware('role:service')->get('/service/dashboard', function () {
+        return response()->json(['message' => 'Service dashboard']);
     });
     
-    // Маршруты только для Statist
-    Route::middleware('role:statist')->group(function () {
-        Route::get('/statist/dashboard', function () {
-            return response()->json(['message' => 'Statist dashboard']);
-        });
+    Route::middleware('role:statist')->get('/statist/dashboard', function () {
+        return response()->json(['message' => 'Statist dashboard']);
     });
-    
-    // Маршруты для нескольких ролей (например, Dispatcher и Service)
-    /*
-    Route::middleware('role:dispatcher,service')->group(function () {
-        Route::get('/shared/tickets', function () {
-            return response()->json(['message' => 'Shared tickets for dispatcher and service']);
-        });
-    }); */
 });

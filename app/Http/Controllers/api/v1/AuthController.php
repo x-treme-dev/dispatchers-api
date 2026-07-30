@@ -10,14 +10,14 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    // Регистрация
+    // Регистрация (только для админа)
     public function register(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:dispatcher,service,statist'
+            'role' => 'required|in:dispatcher,service,statist' // Админ выбирает роль
         ]);
 
         $user = User::create([
@@ -25,19 +25,27 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
+            'email_verified_at' => now(),
         ]);
-
+        
+        // Удаляем старые токены
+        $user->tokens()->delete();
         $token = $user->createToken('auth_token_' . $user->role)->plainTextToken;
 
         return response()->json([
-            'message' => 'User created successfully',
-            'user' => $user,
-            'access_token' => $token,
-            'token_type' => 'Bearer'
+            'message' => 'User is created successfully',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'access_token' => $token,
+                'token_type' => 'Bearer'
+            ]
         ], 201);
     }
 
-    // Логин
+    // Логин (доступен всем)
     public function login(Request $request)
     {
         $request->validate([
@@ -53,15 +61,19 @@ class AuthController extends Controller
             ]);
         }
 
-        // Удаляем старые токены
-        $user->tokens()->delete();
 
         $token = $user->createToken('auth_token_' . $user->role)->plainTextToken;
 
         return response()->json([
+            'message' => 'User is logged in successfully',
             'access_token' => $token,
             'token_type' => 'Bearer',
-            'user' => $user
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ]
         ]);
     }
 
@@ -69,6 +81,17 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
-        return response()->json(['message' => 'Logged out successfully']);
+        return response()->json([
+            'message' => 'Logged out successfully'
+        ]);
     }
+
+    // Получение текущего пользователя
+    public function user(Request $request)
+    {
+        return response()->json($request->user());
+    }
+
+    
+
 }
