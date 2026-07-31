@@ -16,14 +16,14 @@ class AdminUserSeeder extends Seeder
         // Создаем админа только если нет пользователей
         if (User::count() === 0) {
             User::create([
-                'name' => 'Admin',
-                'email' => 'admin@example.com',
+                'name' => 'Super Admin',
+                'email' => 'super@admin.com',
                 'password' => Hash::make('password123'),
-                'role' => 'admin',
+                'role' => 'super-admin',
                 'email_verified_at' => now(),
             ]);
             
-            $this->command->info('✅ Admin created: admin@example.com / password123');
+           // $this->command->info('✅ Admin created: admin@example.com / password123');
         }
     }
 }

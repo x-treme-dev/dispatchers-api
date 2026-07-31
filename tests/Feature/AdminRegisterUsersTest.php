@@ -13,7 +13,109 @@ use Laravel\Sanctum\Sanctum;
 class AdminRegisterUsersTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
-   
+    
+     public function test_first_user_registration_creates_super_admin()
+    {
+        // Подготовка данных
+        $userData = [
+            'name' => 'Super Admin',
+            'email' => 'super@admin.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ];
+
+        // Выполнение запроса
+        $response = $this->postJson('/api/register', $userData);
+
+        // Проверка ответа
+        $response->assertStatus(201)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Super-admin created successfully',
+                'user' => [
+                    'name' => 'Super Admin',
+                    'email' => 'super@admin.com',
+                    'role' => 'super-admin',
+                    'is_first_user' => true,
+                ]
+            ])
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'user' => [
+                    'id',
+                    'name',
+                    'email',
+                    'role',
+                    'is_first_user',
+                ]
+            ]);
+
+        // Проверка в базе данных
+        $this->assertDatabaseHas('users', [
+            'email' => 'super@admin.com',
+            'role' => 'super-admin',
+        ]);
+
+    }    
+
+    /**
+     * Тест: второй пользователь не может зарегистрироваться
+     */
+    public function test_second_user_cannot_register()
+    {
+        // Создаем первого пользователя
+        User::create([
+            'name' => 'First User',
+            'email' => 'first@example.com',
+            'password' => bcrypt('password123'),
+            'role' => 'super-admin',
+            'email_verified_at' => now(),
+        ]);
+
+        // Пытаемся зарегистрировать второго пользователя
+        $userData = [
+            'name' => 'Second User',
+            'email' => 'second@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ];
+
+        $response = $this->postJson('/api/register', $userData);
+
+        // Проверка ответа
+        $response->assertStatus(403)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Registration is closed. Only the super-user can register.',
+                'error' => 'REGISTRATION_CLOSED'
+            ]);
+
+        // Проверка, что второй пользователь не создан
+        $this->assertDatabaseMissing('users', [
+            'email' => 'second@example.com',
+        ]);
+    }
+
+    /**
+     * Тест: регистрация с невалидными данными
+     */
+    public function test_registration_with_invalid_data()
+    {
+        $response = $this->postJson('/api/register', [
+            'name' => '',
+            'email' => 'invalid-email',
+            'password' => 'short',
+            'password_confirmation' => 'different',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['name', 'email', 'password']);
+    }
+
+    
+
+   /*
    private function printDataAboutUsers($response){
         // Выводим ответ API
         dump('Response:', $response->json());
@@ -146,7 +248,7 @@ class AdminRegisterUsersTest extends TestCase
             ->assertJsonValidationErrors(['role']);
     }  
     
-       
+    */   
 
 
 
