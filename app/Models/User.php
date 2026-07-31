@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'filial_id',
     ];
 
     /**
@@ -46,5 +47,43 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Связь с филиалом
+    public function filial()
+    {
+        return $this->belongsTo(Filial::class);
+    }
+
+    // МЕТОДЫ ДЛЯ ПРОВЕРКИ РОЛЕЙ - ДОБАВЬТЕ ЭТИ МЕТОДЫ
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super-admin';
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isDispatcher(): bool
+    {
+        return $this->role === 'dispatcher';
+    }
+
+    public function isService(): bool
+    {
+        return $this->role === 'service';
+    }
+
+    public function isStatist(): bool
+    {
+        return $this->role === 'statist';
+    }
+
+    // Проверка на админские права (super-admin ИЛИ admin)
+    public function canManageUsers(): bool
+    {
+        return $this->isSuperAdmin() || $this->isAdmin();
     }
 }

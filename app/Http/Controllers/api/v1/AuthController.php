@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\api\v1;
 
 use App\Http\Controllers\Controller; 
@@ -10,37 +9,53 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    // Регистрация (только для админа)
+    // Регистрация для super-админа (только первый пользователь может зарегистрироваться)
     public function register(Request $request)
     {
+        // Проверяем, есть ли пользователи в БД
+        $isFirstUser = User::count() === 0;
+        
+        // Если пользователи уже есть - запрещаем регистрацию
+        if (!$isFirstUser) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registration is closed. Only the super-user can register.',
+                'error' => 'REGISTRATION_CLOSED'
+            ], 403);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:dispatcher,service,statist' // Админ выбирает роль
         ]);
+         
 
+        $role = 'super-admin';
+ 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
             'email_verified_at' => now(),
+            'password' => Hash::make($validated['password']),
+            'role' => $role,
         ]);
         
         // Удаляем старые токены
-        $user->tokens()->delete();
-        $token = $user->createToken('auth_token_' . $user->role)->plainTextToken;
+        //$user->tokens()->delete();
+        //$token = $user->createToken('auth_token_' . $user->role)->plainTextToken;
 
         return response()->json([
-            'message' => 'User is created successfully',
+            'success' => true,
+            'message' => 'Super-admin created successfully',
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
-                'access_token' => $token,
-                'token_type' => 'Bearer'
+               // 'access_token' => $token,
+                //'token_type' => 'Bearer',
+                'is_first_user' => true,
             ]
         ], 201);
     }
@@ -61,11 +76,13 @@ class AuthController extends Controller
             ]);
         }
 
-
+        // Удаляем старые токены
+        $user->tokens()->delete();
         $token = $user->createToken('auth_token_' . $user->role)->plainTextToken;
 
         return response()->json([
-            'message' => 'User is logged in successfully',
+            'success' => true,
+            'message' => 'User logged in successfully',
             'access_token' => $token,
             'token_type' => 'Bearer',
             'user' => [
@@ -81,7 +98,9 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
+        
         return response()->json([
+            'success' => true,
             'message' => 'Logged out successfully'
         ]);
     }
@@ -89,9 +108,9 @@ class AuthController extends Controller
     // Получение текущего пользователя
     public function user(Request $request)
     {
-        return response()->json($request->user());
+        return response()->json([
+            'success' => true,
+            'user' => $request->user(),
+        ]);
     }
-
-    
-
 }

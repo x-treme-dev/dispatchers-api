@@ -21,10 +21,10 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:api'])->group(functio
     // ===== ТИКЕТЫ =====
     // Все могут просматривать список
     Route::get('/tickets', [TicketController::class, 'index'])
-        ->middleware('role:admin,dispatcher,service,statist');
+        ->middleware('role:super-admin,admin,dispatcher,service,statist');
     
     // Admin, Dispatcher, Service могут создавать, просматривать и обновлять
-    Route::middleware('role:admin,dispatcher,service')->group(function () {
+    Route::middleware('role:super-admin,admin,dispatcher,service')->group(function () {
         Route::post('/tickets', [TicketController::class, 'store']);
         Route::get('/tickets/{id}', [TicketController::class, 'show']);
         Route::put('/tickets/{id}', [TicketController::class, 'update']);
@@ -32,18 +32,21 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:api'])->group(functio
     
     // Только Admin может удалять
     Route::delete('/tickets/{id}', [TicketController::class, 'destroy'])
-        ->middleware('role:admin');
+        ->middleware('role:super-admin,admin');
 
     // ===== ФИЛИАЛЫ (только Admin) =====
     Route::apiResource('filials', FilialController::class)
-        ->middleware('role:admin');
+        ->middleware('role:super-admin,admin');
 
-    // ===== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ (только Admin) =====
-    Route::prefix('admin')->middleware('role:admin')->group(function () {
+    // ===== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ (только super-admin и admin) =====
+    Route::prefix('admin')->middleware('role:super-admin,admin')->group(function () {
         Route::get('/users', [AdminController::class, 'index']);
         Route::post('/users', [AdminController::class, 'store']);
         Route::put('/users/{id}', [AdminController::class, 'update']);
         Route::delete('/users/{id}', [AdminController::class, 'destroy']);
+
+        Route::get('/users/filials/{filialId}', [AdminController::class, 'getByFilial']);
+        Route::get('/users/roles/{role}', [AdminController::class, 'getByRole']);
     });
 
     // ===== ДАШБОРДЫ =====

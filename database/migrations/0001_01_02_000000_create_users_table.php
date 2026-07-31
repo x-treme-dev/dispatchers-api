@@ -17,8 +17,12 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->enum('role', ['admin', 'dispatcher', 'service', 'statist'])
-                  ->default('service');
+            $table->enum('role', ['super-admin','admin', 'dispatcher', 'service', 'statist'])->default('statist');;
+            
+            // сначала создать поле, а потом внешний ключ
+            $table->unsignedBigInteger('filial_id')->nullable();
+            $table->foreign('filial_id')->references('id')->on('filials')->onDelete('cascade');
+            
             $table->rememberToken();
             $table->timestamps();
         });
