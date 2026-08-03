@@ -19,7 +19,7 @@ class AuthController extends Controller
         if (!$isFirstUser) {
             return response()->json([
                 'success' => false,
-                'message' => 'Registration is closed. Only the super-user can register.',
+                'message' => 'Registration is closed. Only the super_user can register.',
                 'error' => 'REGISTRATION_CLOSED'
             ], 403);
         }
@@ -31,7 +31,7 @@ class AuthController extends Controller
         ]);
          
 
-        $role = 'super-admin';
+        $role = 'super_admin';
  
         $user = User::create([
             'name' => $validated['name'],
@@ -47,7 +47,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Super-admin created successfully',
+            'message' => 'super_admin created successfully',
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,

@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 class AdminController extends Controller
 {
     /**
-     * Проверка, является ли текущий пользователь super-admin
+     * Проверка, является ли текущий пользователь super_admin
      */
     private function checkSuperAdmin()
     {
@@ -37,7 +37,7 @@ class AdminController extends Controller
         ]);
     }
 
-    // Создание пользователя (только super-admin)
+  
     public function store(Request $request)
     {
         // Проверяем права
@@ -75,7 +75,7 @@ class AdminController extends Controller
         ], 201);
     }
 
-    // Обновление пользователя (только super-admin)
+    // Обновление пользователя (только super_admin)
     public function update(Request $request, $id)
     {
         // Проверяем права
@@ -88,7 +88,7 @@ class AdminController extends Controller
         if ($user->isSuperAdmin()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cannot modify super-admin user'
+                'message' => 'Cannot modify super_admin user'
             ], 403);
         }
         
@@ -113,7 +113,7 @@ class AdminController extends Controller
         ]);
     }
 
-    // Удаление пользователя (только super-admin)
+    // Удаление пользователя (только super_admin)
     public function destroy($id)
     {
         // Проверяем права
@@ -134,7 +134,7 @@ class AdminController extends Controller
         if ($user->isSuperAdmin()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cannot delete super-admin user'
+                'message' => 'Cannot delete super_admin user'
             ], 403);
         }
         

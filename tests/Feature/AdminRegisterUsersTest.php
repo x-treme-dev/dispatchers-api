@@ -31,11 +31,11 @@ class AdminRegisterUsersTest extends TestCase
         $response->assertStatus(201)
             ->assertJson([
                 'success' => true,
-                'message' => 'Super-admin created successfully',
+                'message' => 'super_admin created successfully',
                 'user' => [
                     'name' => 'Super Admin',
                     'email' => 'super@admin.com',
-                    'role' => 'super-admin',
+                    'role' => 'super_admin',
                     'is_first_user' => true,
                 ]
             ])
@@ -54,7 +54,7 @@ class AdminRegisterUsersTest extends TestCase
         // Проверка в базе данных
         $this->assertDatabaseHas('users', [
             'email' => 'super@admin.com',
-            'role' => 'super-admin',
+            'role' => 'super_admin',
         ]);
 
     }    
@@ -69,7 +69,7 @@ class AdminRegisterUsersTest extends TestCase
             'name' => 'First User',
             'email' => 'first@example.com',
             'password' => bcrypt('password123'),
-            'role' => 'super-admin',
+            'role' => 'super_admin',
             'email_verified_at' => now(),
         ]);
 
@@ -87,7 +87,7 @@ class AdminRegisterUsersTest extends TestCase
         $response->assertStatus(403)
             ->assertJson([
                 'success' => false,
-                'message' => 'Registration is closed. Only the super-user can register.',
+                'message' => 'Registration is closed. Only the super_user can register.',
                 'error' => 'REGISTRATION_CLOSED'
             ]);
 
@@ -113,143 +113,60 @@ class AdminRegisterUsersTest extends TestCase
             ->assertJsonValidationErrors(['name', 'email', 'password']);
     }
 
+  
+
+    public function test_admin_can_register_some_role()
+    {
+         // 1. Создаем супер-админа
+    $super_admin = User::factory()->create([
+        'email' => 'admin@example.com',
+        'name' => 'Super Admin',
+        'role' => 'super_admin'
+    ]);
+
+    // 2. Проверяем роль
+    $this->assertEquals('super_admin', $super_admin->role);
+
+    // 3. Аутентификация через Sanctum
+    Sanctum::actingAs($super_admin);
+
+    // 4. Проверяем, что пользователь авторизован
+    $this->assertAuthenticated('sanctum');
     
+    // 5. Проверяем роль текущего пользователя
+    $this->assertEquals('super_admin', auth()->user()->role);
 
-   /*
-   private function printDataAboutUsers($response){
-        // Выводим ответ API
-        dump('Response:', $response->json());
-        
-        // Выводим данные из БД
-        $users = User::all();
-        dump('Users in database:', $users->toArray());
+    // 6. Отправляем запрос
+    $response = $this->postJson('/api/v1/admin/users', [
+        'name' => 'Dispatcher',
+        'email' => 'dispatcher@example.com',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+        'role' => 'dispatcher',
+    ]);
+
+    // 7. Если ошибка - выводим детали
+    if ($response->status() !== 201) {
+        dd([
+            'status' => $response->status(),
+            'response' => $response->json(),
+            'user' => [
+                'id' => $super_admin->id,
+                'role' => $super_admin->role,
+                'email' => $super_admin->email
+            ],
+            'auth_user' => auth()->user() ? [
+                'id' => auth()->id(),
+                'role' => auth()->user()->role
+            ] : null,
+            'is_authenticated' => auth()->check()
+        ]);
     }
 
-    public function test_admin_can_register_dispatcher()
-    {
-        $response = $this->postJson('/api/register', [
-            'name' => 'Dispatcher',
-            'email' => 'test@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'role' => 'dispatcher'
-        ]);
-
-        $response->assertStatus(201)
-            ->assertJsonStructure([
-                'message',
-                'user' => [
-                    'id',
-                    'name',
-                    'email',
-                    'role',
-                    'access_token',
-                    'token_type'
-                ]
-            ]);
-
-         $this->assertDatabaseHas('users', [
-            'email' => 'test@example.com',
-            'name' => 'Dispatcher'
-        ]);
-
-          //$this->printDataAboutUsers($response);
-            
+    $response->assertStatus(201);
     }
 
-    public function test_admin_can_register_service()
-    {
-        $response = $this->postJson('/api/register', [
-            'name' => 'Service',
-            'email' => 'service@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'role' => 'service'
-        ]);
-
-        $response->assertStatus(201)
-            ->assertJsonStructure([
-                'message',
-                'user' => [
-                    'id',
-                    'name',
-                    'email',
-                    'role',
-                    'access_token',
-                    'token_type'
-                ]
-            ]);
-
-         $this->assertDatabaseHas('users', [
-            'email' => 'service@example.com',
-            'name' => 'Service'
-        ]);
-
-           //$this->printDataAboutUsers($response);
-    }
-
-    public function test_admin_can_register_statist()
-    {
-        $response = $this->postJson('/api/register', [
-            'name' => 'Statist',
-            'email' => 'statist@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'role' => 'statist'
-        ]);
-
-       $response->assertStatus(201)
-            ->assertJsonStructure([
-                'message',
-                'user' => [
-                    'id',
-                    'name',
-                    'email',
-                    'role',
-                    'access_token',
-                    'token_type'
-                ]
-            ]);
-
-         $this->assertDatabaseHas('users', [
-            'email' => 'statist@example.com',
-            'name' => 'Statist'
-        ]);
-
-          //$this->printDataAboutUsers($response);
-    }
-
-     public function test_registration_fails_with_invalid_role()
-    {
-        $response = $this->postJson('/api/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'role' => 'invalid_role'
-        ]);
-
-        // сервер вернул статус ответа 422
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['role']);
-    }
-
-    public function test_registration_fails_without_role()
-    {
-        $response = $this->postJson('/api/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123'
-        ]);
-
-        // сервер вернул статус ответа 422
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['role']);
-    }  
-    
-    */   
-
+   
 
 
 }

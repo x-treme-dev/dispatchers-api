@@ -19,7 +19,7 @@ class UserLoginTest extends TestCase
             'name' => 'Super Admin',
             'email' => 'super@admin.com',
             'password' => Hash::make('password123'),
-            'role' => 'super-admin',
+            'role' => 'super_admin',
             'email_verified_at' => now(),
         ]);
 
@@ -36,7 +36,7 @@ class UserLoginTest extends TestCase
     $this->assertArrayHasKey('access_token', $response->json());
     
     // Проверяем, что роль super-admin
-    $this->assertEquals('super-admin', $response->json('user.role'));
+    $this->assertEquals('super_admin', $response->json('user.role'));
     
     // Проверяем, что токен сохранен в БД
     $this->assertDatabaseCount('personal_access_tokens', 1);

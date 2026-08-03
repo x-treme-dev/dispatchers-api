@@ -58,7 +58,7 @@ class User extends Authenticatable
     // МЕТОДЫ ДЛЯ ПРОВЕРКИ РОЛЕЙ - ДОБАВЬТЕ ЭТИ МЕТОДЫ
     public function isSuperAdmin(): bool
     {
-        return $this->role === 'super-admin';
+        return $this->role === 'super_admin';
     }
 
     public function isAdmin(): bool
