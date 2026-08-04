@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+   
+
     // ОДИН ВЫЗОВ withMiddleware
     ->withMiddleware(function (Middleware $middleware) {
         // Регистрация middleware для API группы (Sanctum)
@@ -25,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Регистрация алиасов для route middleware
         $middleware->alias([
             'role' => CheckRole::class,
-           // 'auth' => \App\Http\Middleware\Authenticate::class,
+            //'auth' => \App\Http\Middleware\Authenticate::class,
         ]);
         
         // Группы middleware (если нужно)

@@ -37,12 +37,13 @@ class AdminController extends Controller
         ]);
     }
 
-  
+   // для super_admin or admin
     public function store(Request $request)
     {
         // Проверяем права
+        /*
         $check = $this->checkSuperAdmin();
-        if ($check) return $check;
+        if ($check) return $check; */
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',

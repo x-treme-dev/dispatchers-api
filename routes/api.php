@@ -38,8 +38,12 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:api'])->group(functio
     Route::apiResource('filials', FilialController::class)
         ->middleware('role:super_admin,admin');
 
+    // регистрация пользователей super_admin или admin
+    //Route::post('/admin/users', [AdminController::class, 'store'])
+      //  ->middleware(['auth', 'admin.or.super']);    
+
     // ===== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ (только super-admin и admin) =====
-    Route::prefix('admin')->middleware('role:super_admin,admin')->group(function () {
+    Route::prefix('admin')->middleware(['auth', 'role:super_admin,admin'])->group(function () {
         Route::get('/users', [AdminController::class, 'index']);
         Route::post('/users', [AdminController::class, 'store']);
         Route::put('/users/{id}', [AdminController::class, 'update']);

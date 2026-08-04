@@ -115,7 +115,7 @@ class AdminRegisterUsersTest extends TestCase
 
   
 
-    public function test_admin_can_register_some_role()
+    public function test_super_admin_can_register_some_role()
     {
          // 1. Создаем супер-админа
     $super_admin = User::factory()->create([
@@ -166,7 +166,89 @@ class AdminRegisterUsersTest extends TestCase
     $response->assertStatus(201);
     }
 
-   
+  public function test_admin_can_register_some_role()
+    {
+         // 1. Создаем супер-админа
+    $admin = User::factory()->create([
+        'email' => 'admin@example.com',
+        'name' => 'Admin',
+        'role' => 'admin'
+    ]);
+
+    // 2. Проверяем роль
+    $this->assertEquals('admin', $admin->role);
+
+    // 3. Аутентификация через Sanctum
+    Sanctum::actingAs($admin);
+
+    // 4. Проверяем, что пользователь авторизован
+    $this->assertAuthenticated('sanctum');
+    
+    // 5. Проверяем роль текущего пользователя
+    $this->assertEquals('admin', auth()->user()->role);
+
+    // 6. Отправляем запрос
+    $response = $this->postJson('/api/v1/admin/users', [
+        'name' => 'Service',
+        'email' => 'service@example.com',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+        'role' => 'service',
+    ]);
+
+    // 7. Если ошибка - выводим детали
+    if ($response->status() !== 201) {
+        dd([
+            'status' => $response->status(),
+            'response' => $response->json(),
+            'user' => [
+                'id' => $admin->id,
+                'role' => $admin->role,
+                'email' => $admin->email
+            ],
+            'auth_user' => auth()->user() ? [
+                'id' => auth()->id(),
+                'role' => auth()->user()->role
+            ] : null,
+            'is_authenticated' => auth()->check()
+        ]);
+    }
+
+    $response->assertStatus(201);
+    }
+
+
+   public function test_user_cannot_register_role(){
+
+             // Создаем обычного пользователя (не админа)
+        $dispatcher = User::factory()->create([
+        'email' => 'dispatcher@example.com',
+        'name' => 'Dispatcher',
+        'role' => 'dispatcher'
+        ]);
+
+        // Пытаемся создать нового пользователя
+        $response = $this->actingAs($dispatcher)
+            ->postJson('/api/v1/admin/users', [
+                'name' => 'Service',
+                'email' => 'service@example.com',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+                'role' => 'service',
+                'filial_id' => 1
+            ]);
+
+            // Проверяем, что доступ запрещен
+        $response->assertStatus(403)
+            ->assertJson([
+                'message' => 'Access denied. Required roles: super_admin, admin'
+            ]);
+
+        // Дополнительно проверяем, что пользователь НЕ создан в базе
+        $this->assertDatabaseMissing('users', [
+            'email' => 'service@example.com',
+        ]);
+   }
 
 
 }
