@@ -216,6 +216,37 @@ class AdminRegisterUsersTest extends TestCase
 
     $response->assertStatus(201);
     }
+  
+    public function test_admin_cannot_register_super_admin(){
+
+             // Создаем обычного пользователя (не админа)
+        $admin = User::factory()->create([
+        'email' => 'admin@example.com',
+        'name' => 'Admin',
+        'role' => 'admin'
+        ]);
+
+        // Пытаемся создать нового пользователя
+        $response = $this->actingAs($admin)
+            ->postJson('/api/v1/admin/users', [
+                'name' => 'Super Admin',
+                'email' => 'super@admin.com',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+                'role' => 'super_admin'
+            ]);
+    
+            // Проверяем, что доступ запрещен
+        $response->assertStatus(403)
+            ->assertJson([
+                    'message' => 'Access denied. Admin cannot create super super_admin'
+            ]);
+
+        // Дополнительно проверяем, что пользователь НЕ создан в базе
+        $this->assertDatabaseMissing('users', [
+            'email' => 'super@admin.com',
+        ]);
+   }
 
 
    public function test_user_cannot_register_role(){
