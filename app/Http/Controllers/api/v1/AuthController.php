@@ -72,7 +72,7 @@ class AuthController extends Controller
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
-                'email' => ['Проверьте логин и пароль или обратитесь к администратору'],
+                'email' => ['Проверьте логин и пароль и повторите попытку'],
             ]);
         }
 
