@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 use Database\Seeders\FilialsTableSeeder;
 
-class MakeTicketTest extends TestCase
+class TicketMakeTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 

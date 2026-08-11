@@ -21,7 +21,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:api'])->group(functio
     // ===== ТИКЕТЫ =====
     // Все могут просматривать список
     Route::get('/tickets', [TicketController::class, 'index'])
-        ->middleware('role:super_admin,admin,dispatcher,service,statist');
+        ->middleware('role:super_admin,admin,dispatcher,service');
     
     // Admin, Dispatcher, Service могут создавать, просматривать и обновлять
     Route::middleware('role:super_admin,admin,dispatcher,service')->group(function () {
