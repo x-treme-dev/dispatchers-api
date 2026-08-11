@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
@@ -40,40 +41,60 @@ class AdminController extends Controller
    // для super_admin or admin
     public function store(Request $request)
     {
-        // Проверяем права
-        /*
-        $check = $this->checkSuperAdmin();
-        if ($check) return $check; */
+         try {
+            $validated = $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|email|max:255|unique:users',
+                'password' => 'required|string|min:8|confirmed',
+                'role' => ['required', Rule::in(['admin', 'dispatcher', 'service', 'statist', 'super_admin'])], // <-- ДОБАВИЛИ super_admin
+                'filial_id' => 'nullable|integer|exists:filials,id',
+            ]);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-            'role' => ['required', Rule::in(['admin', 'dispatcher', 'service', 'statist'])],
-            'filial_id' => 'nullable|integer|exists:filials,id', // сделали необязательным
-        ]);
+            // ПРОВЕРКА: Если текущий пользователь - admin и пытается создать admin
+            if (auth()->user()->role === 'admin' && $validated['role'] === 'admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Administrators cannot create other administrators. Only super_admin can do this.'
+                ], 403);
+            }
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-            'email_verified_at' => now(),
-            'filial_id' => $validated['filial_id'] ?? null,
-        ]);
+            // ПРОВЕРКА: Если текущий пользователь - admin и пытается создать super_admin
+            if (auth()->user()->role === 'admin' && $validated['role'] === 'super_admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Administrators cannot create super_admin users.'
+                ], 403);
+            }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'User created successfully',
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'filial_id' => $user->filial_id,
-                'created_at' => $user->created_at,
-            ]
-        ], 201);
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => $validated['role'],
+                'email_verified_at' => now(),
+                'filial_id' => $validated['filial_id'] ?? null,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'User created successfully',
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'filial_id' => $user->filial_id,
+                    'created_at' => $user->created_at,
+                ]
+            ], 201);
+
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        }
     }
 
     // Обновление пользователя (только super_admin)

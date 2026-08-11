@@ -9,6 +9,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use Laravel\Sanctum\Sanctum;
+use Database\Seeders\FilialsTableSeeder;
+use Illuminate\Support\Facades\Hash;
 
 class AdminRegisterUsersTest extends TestCase
 {
@@ -168,7 +170,8 @@ class AdminRegisterUsersTest extends TestCase
 
   public function test_admin_can_register_some_role()
     {
-         // 1. Создаем супер-админа
+   /*
+    // 1. Создаем супер-админа
     $admin = User::factory()->create([
         'email' => 'admin@example.com',
         'name' => 'Admin',
@@ -195,6 +198,47 @@ class AdminRegisterUsersTest extends TestCase
         'password_confirmation' => 'password123',
         'role' => 'service',
     ]);
+ */
+       // Запускаем сидер для филиалов
+        $this->seed(FilialsTableSeeder::class);
+        
+        // Получаем филиал
+        $filial = Filial::find(9);
+
+        // Создаем пользователя admin
+        $user = User::create([
+            'name' => 'Admin',
+            'email' => 'admin_one_more@example.com',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ]);
+
+        // Выполняем вход и получаем токен
+        $loginResponse = $this->postJson('/api/login', [
+            'email' => 'admin_one_more@example.com',
+            'password' => 'password123',
+        ]);
+
+        $token = $loginResponse->json('access_token');
+
+        // Данные для создания нового пользователя-админа
+        $userData = [
+            'name' => 'Service',
+            'email' => 'service@test.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'service',
+            'filial_id' => $filial->id,
+        ];
+
+        // Запрос к защищенному маршруту с токеном
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+            'Accept' => 'application/json',
+        ])->postJson('/api/v1/admin/users', $userData);
+
+
 
     // 7. Если ошибка - выводим детали
     if ($response->status() !== 201) {
@@ -217,6 +261,52 @@ class AdminRegisterUsersTest extends TestCase
     $response->assertStatus(201);
     }
   
+     public function test_admin_cannot_create_admin()
+    {
+          
+        // Создаем пользователя admin
+        $user = User::create([
+            'name' => 'Admin',
+            'email' => 'admin_one_more@example.com',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ]);
+
+        // Выполняем вход и получаем токен
+        $loginResponse = $this->postJson('/api/login', [
+            'email' => 'admin_one_more@example.com',
+            'password' => 'password123',
+        ]);
+
+        $token = $loginResponse->json('access_token');
+
+        // Данные для создания нового пользователя-админа
+        $userData = [
+            'name' => 'Another Admin',
+            'email' => 'anotheradmin@test.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'admin',
+        ];
+
+        // Запрос к защищенному маршруту с токеном
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+            'Accept' => 'application/json',
+        ])->postJson('/api/v1/admin/users', $userData);
+
+        $response->assertStatus(403)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Administrators cannot create other administrators. Only super_admin can do this.'
+            ]);
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'anotheradmin@test.com',
+        ]);
+    }
+
     public function test_admin_cannot_register_super_admin(){
 
              // Создаем обычного пользователя (не админа)
@@ -250,23 +340,40 @@ class AdminRegisterUsersTest extends TestCase
 
 
    public function test_user_cannot_register_role(){
-
+        // Запускаем сидер для филиалов
+        $this->seed(FilialsTableSeeder::class);
+        
+        // Получаем филиал
+        $filial = Filial::find(9);
              // Создаем обычного пользователя (не админа)
         $dispatcher = User::factory()->create([
-        'email' => 'dispatcher@example.com',
-        'name' => 'Dispatcher',
-        'role' => 'dispatcher'
+            'email' => 'dispatcher@example.com',
+            'name' => 'Dispatcher',
+            'role' => 'dispatcher',
+            'filial_id' => $filial->id,
+            'password' => Hash::make('password123'), // Явно указываем пароль
+            'email_verified_at' => now(),
         ]);
 
+         // Выполняем вход и получаем токен
+        $loginResponse = $this->postJson('/api/login', [
+            'email' => 'dispatcher@example.com',
+            'password' => 'password123',
+        ]);
+
+        $token = $loginResponse->json('access_token');
+
         // Пытаемся создать нового пользователя
-        $response = $this->actingAs($dispatcher)
-            ->postJson('/api/v1/admin/users', [
+        $response =  $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+            'Accept' => 'application/json',
+            ])->postJson('/api/v1/admin/users', [
                 'name' => 'Service',
                 'email' => 'service@example.com',
                 'password' => 'password123',
                 'password_confirmation' => 'password123',
                 'role' => 'service',
-                'filial_id' => 1
+                'filial_id' => 9
             ]);
 
             // Проверяем, что доступ запрещен
@@ -282,4 +389,5 @@ class AdminRegisterUsersTest extends TestCase
    }
 
 
+    
 }
