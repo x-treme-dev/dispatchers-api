@@ -11,7 +11,7 @@ use Tests\TestCase;
 use Database\Seeders\FilialsTableSeeder;
 
 
-class UsersDisplayForAdminTest extends TestCase
+class UsersDisplayTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 

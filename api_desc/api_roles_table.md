@@ -12,8 +12,8 @@
 | 8 |PUT	|/api/v1/tickets/{id} |	Обновить тикет | Auth* |  Accept, Content-Type, Authorization  | | {"filial_id": 2,"date": "2026-07-27", "time": "14:30", "service": "Канализация", "type": "problem", "description": "Test description", "city": "Moscow", "street": "Main St" } | Да | TicketsUpdateTest |
 | 9 |DELETE	|/api/v1/tickets/{id} |	Удалить тикет |	Auth* | | | | Да | TicketsDeleteTest | 
 | 10 |GET	|/api/v1/admin/users |	Список пользователей |	Admin* | Accept, Authorization | | | Да | UsersDisplayForAdminTest |
-| 11 |POST	|/api/v1/admin/users |	Создать пользователя |	super-admin, admin* | Accept, Content-Type, Authorization | |  | Да | AdminRegisterUsersTest | 
-| 12 |PUT	|/api/v1/admin/users/{id} |	Обновить пользователя |	Admin* | Accept, Authorization | |  | Да |
+| 11 |POST	|/api/v1/admin/users |	Создать пользователя |	super-admin, admin* | Accept, Content-Type, Authorization | |  | Да | RegisterUsersTest | 
+| 12 |PUT	|/api/v1/admin/users/{id} |	Обновить пользователя |	Admin* | Accept, Authorization | |  | Да | UsersUpdateTest |
 | 13 |DELETE	|/api/v1/admin/users/{id} |	Удалить пользователя | Admin* | Accept, Authorization | | | Да |
 | 14 |GET	|/api/v1/dispatcher/dashboard |	Дашборд диспетчера	| Dispatcher* | | | | Да |
 | 15 |GET	|/api/v1/service/dashboard |Дашборд сервиса | Service* | | | | Да |

@@ -52,24 +52,25 @@ class UserPolicy
      */
     public function update(User $user, User $model): bool
     {
-        // Super admin может обновлять любого пользователя
         if ($user->role === 'super_admin') {
             return true;
         }
 
-        // Admin может обновлять только user и admin (но не super_admin)
+        // Admin может обновлять все роли, кроме super_admin и admin
         if ($user->role === 'admin') {
             // Нельзя обновить super_admin
             if ($model->role === 'super_admin') {
                 return false;
             }
             
-            // Admin может обновить себя и других admin/user
-            return true;
+            // Нельзя обновить admin
+            if ($model->role === 'admin') {
+                return false;
+            }
+            
+            // Admin может обновить dispatcher, service, statist, user
+            return in_array($model->role, ['dispatcher', 'service', 'statist', 'user']);
         }
-
-        // Обычный пользователь может обновить только себя
-        return $user->id === $model->id;
     }
 
     /**
@@ -152,7 +153,7 @@ class UserPolicy
     public function updateRole(User $user, User $model, string $newRole): bool
     {
         // Super admin может менять роль любого пользователя
-        if ($user->role === 'admin') {
+        if ($user->role === 'super_admin') {
             return true;
         }
 
@@ -161,11 +162,17 @@ class UserPolicy
             return false;
         }
 
-        // Admin может менять роль только на user или admin
+        // Admin не может менять роль admin
+        if ($model->role === 'admin') {
+            return false;
+        }
+
+        // Admin может менять роль только на dispatcher, service, statist
         if ($user->role === 'admin') {
             return in_array($newRole, ['dispatcher', 'service', 'statist']);
         }
 
+        // Обычный пользователь не может менять роли
         return false;
     }
 

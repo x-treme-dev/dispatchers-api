@@ -131,42 +131,111 @@ class AdminController extends Controller
         }
     }
 
-    // Обновление пользователя (только super_admin)
+   /**
+ * Обновление пользователя
+ * super_admin: может обновить любого
+ * admin: может обновить все роли, кроме super_admin и admin
+ * user: может обновить только себя
+ */
+
     public function update(Request $request, $id)
     {
-        // Проверяем права
-        $check = $this->checkSuperAdmin();
-        if ($check) return $check;
+            try {
+            $user = User::findOrFail($id);
 
-        $user = User::findOrFail($id);
-        
-        // Не даем изменить супер-админа
-        if ($user->isSuperAdmin()) {
+            // Проверяем право на обновление
+            if (Gate::denies('update', $user)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not authorized to update this user.'
+                ], 403);
+            }
+
+            $validated = $request->validate([
+                'name' => 'sometimes|string|max:255',
+                'email' => 'sometimes|string|email|max:255|unique:users,email,' . $id,
+                'password' => 'sometimes|string|min:8|confirmed',
+                'role' => ['sometimes', Rule::in(['admin', 'dispatcher', 'service', 'statist', 'user'])],
+                'filial_id' => 'nullable|integer|exists:filials,id',
+            ]);
+
+            // Если обновляется роль, проверяем возможность
+            if ($request->has('role')) {
+                if (Gate::denies('updateRole', [$user, $request->role])) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You are not authorized to change user role.'
+                    ], 403);
+                }
+            }
+
+            // === ПРОВЕРКА FILIAL_ID В ЗАВИСИМОСТИ ОТ РОЛИ ===
+            $newRole = $request->input('role', $user->role);
+            
+            // Роли, для которых НУЖЕН filial_id
+            $rolesRequireFilial = ['dispatcher', 'service', 'statist', 'user'];
+            
+            // Роли, для которых НЕ НУЖЕН filial_id
+            $rolesNotRequireFilial = ['admin', 'super_admin'];
+
+            if (in_array($newRole, $rolesRequireFilial)) {
+                // Для dispatcher, service, statist, user - filial_id ОБЯЗАТЕЛЕН
+                if (!$request->has('filial_id') && !$user->filial_id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Filial ID is required for role '{$newRole}'."
+                    ], 422);
+                }
+            } elseif (in_array($newRole, $rolesNotRequireFilial)) {
+                // Для admin и super_admin - filial_id НЕ НУЖЕН
+                if ($request->has('filial_id')) {
+                    // Если все же передали, то проверяем что он существует
+                    if (!Filial::find($request->filial_id)) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Selected filial does not exist.'
+                        ], 422);
+                    }
+                }
+            }
+
+            // Admin не может менять филиал
+            $currentUser = auth()->user();
+            if ($currentUser->role === 'admin' && $request->has('filial_id')) {
+                if ($user->filial_id !== $request->filial_id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Admin cannot change user\'s filial.'
+                    ], 403);
+                }
+            }
+
+            // Хэшируем пароль если он есть
+            if (isset($validated['password'])) {
+                $validated['password'] = Hash::make($validated['password']);
+            }
+
+            $user->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'User updated successfully',
+                'user' => $user->load('filial')
+            ]);
+
+        } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cannot modify super_admin user'
-            ], 403);
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while updating user',
+                'error' => $e->getMessage()
+            ], 500);
         }
-        
-        $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'email' => 'sometimes|string|email|max:255|unique:users,email,' . $id,
-            'password' => 'sometimes|string|min:8|confirmed',
-            'role' => ['sometimes', Rule::in(['admin', 'dispatcher', 'service', 'statist'])],
-            'filial_id' => 'nullable|integer|exists:filials,id',
-        ]);
-
-        if (isset($validated['password'])) {
-            $validated['password'] = Hash::make($validated['password']);
-        }
-
-        $user->update($validated);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'User updated successfully',
-            'user' => $user->load('filial')
-        ]);
     }
 
     // Удаление пользователя (только super_admin)

@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 use Database\Seeders\FilialsTableSeeder;
 
-class TicketsMakeTest extends TestCase
+class TicketsCreateTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 
-    public function test_authenticated_super_user_can_make_ticket(){
+    public function test_authenticated_super_user_can_create_ticket(){
 
          // Запускаем сидер для филиалов
         $this->seed(FilialsTableSeeder::class);
@@ -117,7 +117,7 @@ class TicketsMakeTest extends TestCase
             
     }
 
-    public function test_authenticated_service_can_make_ticket(){
+    public function test_authenticated_service_can_create_ticket(){
 
          // Запускаем сидер для филиалов
         $this->seed(FilialsTableSeeder::class);
