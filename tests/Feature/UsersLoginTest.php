@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-class UserLoginTest extends TestCase
+class UsersLoginTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 

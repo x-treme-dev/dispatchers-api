@@ -11,7 +11,7 @@ use Laravel\Sanctum\Sanctum;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Database\Seeders\FilialsTableSeeder;
 
-class TicketUpdateTest extends TestCase
+class TicketsUpdateTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -8,12 +8,11 @@ use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 
-class UserLogoutTest extends TestCase
+class UsersDisplatyTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 
-     
-      public function test_authenticated_user_can_logout()
+        public function test_authenticated_user_can_get_profile_data()
         {
             // Создаем пользователя
             $user = User::create([
@@ -35,24 +34,29 @@ class UserLogoutTest extends TestCase
             // Запрос к защищенному маршруту с токеном
             $response = $this->withHeaders([
                 'Authorization' => 'Bearer ' . $token,
-            ])->postJson('/api/v1/logout');
+            ])->getJson('/api/v1/user');
 
             // Проверяем успешный ответ
             $response->assertStatus(200)
                 ->assertJson([
-                     'success' => true,
-                    'message' => 'Logged out successfully'
-                ]);
-        } 
-
-         public function test_unauthenticated_user_cannot_logout()
-        {
-            $response = $this->postJson('/api/v1/logout');
-            
-            $response->assertStatus(401)
-                ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'id' => $user->id,
+                    'name' => 'Super Admin',
+                    'email' => 'super@admin.com',
+                    'role' => 'super_admin',
+                ])
+                ->assertJsonStructure([
+                    'id',
+                    'name',
+                    'email',
+                    'role',
+                    'email_verified_at',
+                    'created_at',
+                    'updated_at',
                 ]);
         }
 
+
 }
+
+
+

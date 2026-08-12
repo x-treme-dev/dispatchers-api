@@ -12,7 +12,7 @@ use Laravel\Sanctum\Sanctum;
 use Database\Seeders\FilialsTableSeeder;
 use Illuminate\Support\Facades\Hash;
 
-class AdminRegisterUsersTest extends TestCase
+class RegisterUsersTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
     
