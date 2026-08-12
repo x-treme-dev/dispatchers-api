@@ -119,6 +119,14 @@ class RegisterUsersTest extends TestCase
 
     public function test_super_admin_can_register_some_role()
     {
+    
+    // 1. Запускаем сидер для филиалов
+    $this->seed(FilialsTableSeeder::class);
+    
+    // 2. Получаем филиал
+    $filial = Filial::find(9);
+    $this->assertNotNull($filial, 'Филиал с id=9 не найден');
+
          // 1. Создаем супер-админа
     $super_admin = User::factory()->create([
         'email' => 'admin@example.com',
@@ -145,6 +153,7 @@ class RegisterUsersTest extends TestCase
         'password' => 'password123',
         'password_confirmation' => 'password123',
         'role' => 'dispatcher',
+        'filial_id' => $filial->id,
     ]);
 
     // 7. Если ошибка - выводим детали
@@ -155,7 +164,8 @@ class RegisterUsersTest extends TestCase
             'user' => [
                 'id' => $super_admin->id,
                 'role' => $super_admin->role,
-                'email' => $super_admin->email
+                'email' => $super_admin->email,
+                'filial_id' => $filial->id
             ],
             'auth_user' => auth()->user() ? [
                 'id' => auth()->id(),
@@ -170,35 +180,7 @@ class RegisterUsersTest extends TestCase
 
   public function test_admin_can_register_some_role()
     {
-   /*
-    // 1. Создаем супер-админа
-    $admin = User::factory()->create([
-        'email' => 'admin@example.com',
-        'name' => 'Admin',
-        'role' => 'admin'
-    ]);
-
-    // 2. Проверяем роль
-    $this->assertEquals('admin', $admin->role);
-
-    // 3. Аутентификация через Sanctum
-    Sanctum::actingAs($admin);
-
-    // 4. Проверяем, что пользователь авторизован
-    $this->assertAuthenticated('sanctum');
     
-    // 5. Проверяем роль текущего пользователя
-    $this->assertEquals('admin', auth()->user()->role);
-
-    // 6. Отправляем запрос
-    $response = $this->postJson('/api/v1/admin/users', [
-        'name' => 'Service',
-        'email' => 'service@example.com',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
-        'role' => 'service',
-    ]);
- */
        // Запускаем сидер для филиалов
         $this->seed(FilialsTableSeeder::class);
         
@@ -248,7 +230,8 @@ class RegisterUsersTest extends TestCase
             'user' => [
                 'id' => $admin->id,
                 'role' => $admin->role,
-                'email' => $admin->email
+                'email' => $admin->email,
+                'filial_id' => $filial->id
             ],
             'auth_user' => auth()->user() ? [
                 'id' => auth()->id(),
@@ -267,7 +250,7 @@ class RegisterUsersTest extends TestCase
         // Создаем пользователя admin
         $user = User::create([
             'name' => 'Admin',
-            'email' => 'admin_one_more@example.com',
+            'email' => 'admin@example.com',
             'password' => Hash::make('password123'),
             'role' => 'admin',
             'email_verified_at' => now(),
@@ -275,7 +258,7 @@ class RegisterUsersTest extends TestCase
 
         // Выполняем вход и получаем токен
         $loginResponse = $this->postJson('/api/login', [
-            'email' => 'admin_one_more@example.com',
+            'email' => 'admin@example.com',
             'password' => 'password123',
         ]);
 
