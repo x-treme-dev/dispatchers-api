@@ -16,10 +16,18 @@ class TicketController extends Controller
      */
     public function index()
     {
-       
-         //return TicketResource::collection(Ticket::all());
-          $tickets = Ticket::paginate(5);
-          return TicketResource::collection($tickets);
+        $tickets = Ticket::paginate(5);
+        
+        return response()->json([
+            'success' => true,
+            'data' => TicketResource::collection($tickets),
+            'meta' => [
+                'current_page' => $tickets->currentPage(),
+                'last_page' => $tickets->lastPage(),
+                'per_page' => $tickets->perPage(),
+                'total' => $tickets->total(),
+            ]
+        ]);
     }
 
     /**
@@ -27,37 +35,79 @@ class TicketController extends Controller
      */
     public function store(StoreTicketRequest $request)
     {
-         return new TicketResource(Ticket::create($request->all()));
+        $validated = $request->validated();
+        $ticket = Ticket::create($validated);
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Ticket created successfully',
+            'data' => new TicketResource($ticket)
+        ], 201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Ticket $ticket)
+    public function show($id)
     {
-        //
-         return new TicketResource($ticket);
+        $ticket = Ticket::find($id);
+        
+        if (!$ticket) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Ticket not found'
+            ], 404);
+        }
+        
+        return response()->json([
+            'success' => true,
+            'data' => new TicketResource($ticket)
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateTicketRequest $request, Ticket $ticket)
+    public function update(UpdateTicketRequest $request, $id)
     {
-        //
-        $ticket->update($request->all());
-        return new TicketResource($ticket);
+        $ticket = Ticket::find($id);
+        
+        if (!$ticket) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Ticket not found with ID: ' . $id
+            ], 404);
+        }
+        
+        $validated = $request->validated();
+        $ticket->update($validated);
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Ticket updated successfully',
+            'data' => new TicketResource($ticket->fresh())
+        ]);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Ticket $ticket)
+    public function destroy($id)
     {
-        //
+        $ticket = Ticket::find($id);
+        
+        if (!$ticket) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Ticket not found'
+            ], 404);
+        }
+        
         $ticket->delete();
+        
         return response()->json([
-            'message' => 'ticket removed'
+            'success' => true,
+            'message' => 'Ticket deleted successfully'
         ]);
     }
 }
