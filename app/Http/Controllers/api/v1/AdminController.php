@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Gate;
 
 class AdminController extends Controller
 {
@@ -27,7 +28,8 @@ class AdminController extends Controller
 
     // Список всех пользователей
     public function index()
-    {
+    {  
+        /*
         // Проверяем права
         $check = $this->checkSuperAdmin();
         if ($check) return $check;
@@ -35,7 +37,39 @@ class AdminController extends Controller
         return response()->json([
             'success' => true,
             'data' => User::with('filial')->get()
-        ]);
+        ]); */
+        try {
+            // Проверяем, может ли пользователь просматривать список
+            if (Gate::denies('viewAny', User::class)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not authorized to view users list.'
+                ], 403);
+            }
+
+            // Получаем всех пользователей
+            $users = User::with('filial')->get();
+
+            // Если текущий пользователь - admin, фильтруем super_admin
+            if (auth()->user()->role === 'admin') {
+                $users = $users->filter(function ($user) {
+                     return in_array($user->role, ['dispatcher', 'service', 'statist']);
+                });
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $users->values() // Переиндексируем коллекцию
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while fetching users',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+
     }
 
    // для super_admin or admin

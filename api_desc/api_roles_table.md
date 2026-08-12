@@ -3,15 +3,15 @@
 | № | Метод |	URL |	Описание | Роль | Заголовки |Передача параметров | Тестовые данные | Токен | Тест |
 |---|-------|-------|------------|------|-----------|--------------------|-----------------|-------|------|
 | 1 |POST	|/api/register | Регистрация |	Публичный | Accept, Content-Type |email, password, password_confirmation, name   | | Нет | AdminRegisterUsersTest |
-| 2 |POST	|/api/login|	Логин |	Публичный | Accept, Content-Type |email, password |  |после авторизации | UserLoginTest |
+| 2 |POST	|/api/login|	Логин |	Публичный | Accept, Content-Type |email, password | {"email":"super@admin.com","password":"password123"} |после авторизации | UserLoginTest |
 | 3 |GET	|/api/v1/user |	Текущий пользователь в системе | Auth* |  Accept, Authorization  | | | Да | UserDisplayTest |
 | 4 |POST	|/api/v1/logout |	Выход |	Auth* | Accept, Content-Type, Authorization  |  | | Да | UserLogoutTest |
 | 5 |GET	|/api/v1/tickets |	Список тикетов | Auth* | Accept, Authorization | | | Да | TicketsDisplayTest |
-| 6 |POST	|api/v1/tickets	| Создать тикет | Auth* | Accept, Content-Type, Authorization  | |{"filial_id": 1,"date": "2026-07-27", "time": "14:30", "service": "Водопровод", "type": "problem", "description": "Test description", "city": "Moscow", "street": "Main St" }| Да | TicketMakeTest |
-| 7 |GET	| /api/v1/tickets/{id} | Просмотр тикета | Auth* |  Accept, Authorization | id | | Да | 
-| 8 |PUT	|/api/v1/tickets/{id} |	Обновить тикет | Auth* |  Accept, Content-Type, Authorization  | | {"filial_id": 2,"date": "2026-07-27", "time": "14:30", "service": "Канализация", "type": "problem", "description": "Test description", "city": "Moscow", "street": "Main St" } | Да |
-| 9 |DELETE	|/api/v1/tickets/{id} |	Удалить тикет |	Auth* | | | | Да |
-| 10 |GET	|/api/v1/admin/users |	Список пользователей |	Admin* | Accept, Authorization | | | Да |
+| 6 |POST	|api/v1/tickets	| Создать тикет | Auth* | Accept, Content-Type, Authorization  | |{"filial_id": 1,"date": "2026-07-27", "time": "14:30", "service": "Водопровод", "type": "problem", "description": "Test description", "city": "Moscow", "street": "Main St" }| Да | TicketsMakeTest |
+| 7 |GET	| /api/v1/tickets/{id} | Просмотр тикета | Auth* |  Accept, Authorization | id | | Да | TicketsDisplayTest |
+| 8 |PUT	|/api/v1/tickets/{id} |	Обновить тикет | Auth* |  Accept, Content-Type, Authorization  | | {"filial_id": 2,"date": "2026-07-27", "time": "14:30", "service": "Канализация", "type": "problem", "description": "Test description", "city": "Moscow", "street": "Main St" } | Да | TicketsUpdateTest |
+| 9 |DELETE	|/api/v1/tickets/{id} |	Удалить тикет |	Auth* | | | | Да | TicketsDeleteTest | 
+| 10 |GET	|/api/v1/admin/users |	Список пользователей |	Admin* | Accept, Authorization | | | Да | UsersDisplayForAdminTest |
 | 11 |POST	|/api/v1/admin/users |	Создать пользователя |	super-admin, admin* | Accept, Content-Type, Authorization | |  | Да | AdminRegisterUsersTest | 
 | 12 |PUT	|/api/v1/admin/users/{id} |	Обновить пользователя |	Admin* | Accept, Authorization | |  | Да |
 | 13 |DELETE	|/api/v1/admin/users/{id} |	Удалить пользователя | Admin* | Accept, Authorization | | | Да |

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 
-class UsersDisplatyTest extends TestCase
+class OneUserDisplayTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 
