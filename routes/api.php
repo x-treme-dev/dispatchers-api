@@ -30,7 +30,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:api'])->group(functio
         Route::put('/tickets/{id}', [TicketController::class, 'update']);
     });
     
-    // Только Admin может удалять
+    // Только Admin может удалять заявки
     Route::delete('/tickets/{id}', [TicketController::class, 'destroy'])
         ->middleware('role:super_admin,admin');
 

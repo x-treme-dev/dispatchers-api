@@ -86,7 +86,8 @@ class UserPolicy
         // Admin может удалять только user (не admin и не super_admin)
         if ($user->role === 'admin') {
             // Нельзя удалить super_admin и admin
-            return $model->role === 'user';
+            // Можно удалять все остальные роли: dispatcher, service, statist, user
+            return !in_array($model->role, ['super_admin', 'admin']);
         }
 
         // Обычный пользователь не может удалять никого

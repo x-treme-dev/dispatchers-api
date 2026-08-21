@@ -238,53 +238,49 @@ class AdminController extends Controller
         }
     }
 
-    // Удаление пользователя (только super_admin)
     public function destroy($id)
     {
-        // Проверяем права
-        $check = $this->checkSuperAdmin();
-        if ($check) return $check;
-
-        $user = User::findOrFail($id);
+        $authUser = auth()->user(); // Тот, кто выполняет запрос
+        $targetUser = User::findOrFail($id); // Тот, кого хотят удалить
         
         // Не даем удалить самого себя
-        if ($user->id === auth()->id()) {
+        if ($targetUser->id === $authUser->id) {
             return response()->json([
                 'success' => false,
                 'message' => 'You cannot delete yourself'
             ], 403);
         }
         
-        // Не даем удалить супер-админа
-        if ($user->isSuperAdmin()) {
+        // Не даем удалить супер-админа (никто не может)
+        if ($targetUser->isSuperAdmin()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cannot delete super_admin user'
+                'message' => 'Cannot delete super_admin'
             ], 403);
         }
         
-        $user->tokens()->delete();
-        $user->delete();
+        // Проверка прав для admin
+        if ($authUser->role === 'admin') {
+            // Admin НЕ может удалять других admin
+            if ($targetUser->role === 'admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Admin cannot delete another admin'
+                ], 403);
+            }
+            // Admin может удалять только пользователей с ролями: service, dispatcher, statist, user и т.д.
+        }
+        
+        // Super-admin может удалять всех, кроме себя
+    
+        
+        // Удаляем токены и пользователя
+        $targetUser->tokens()->delete();
+        $targetUser->delete();
         
         return response()->json([
             'success' => true,
             'message' => 'User deleted successfully'
-        ]);
-    }
-
-    // Получить пользователей по филиалу
-    public function getByFilial($filialId)
-    {
-        $check = $this->checkSuperAdmin();
-        if ($check) return $check;
-
-        $users = User::where('filial_id', $filialId)
-                     ->with('filial')
-                     ->get();
-        
-        return response()->json([
-            'success' => true,
-            'data' => $users
         ]);
     }
 
