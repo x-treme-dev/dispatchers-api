@@ -89,7 +89,7 @@ class RegisterUsersTest extends TestCase
         $response->assertStatus(403)
             ->assertJson([
                 'success' => false,
-                'message' => 'Регистрация закрыта.',
+                'message' => 'Регистрация закрыта',
                 'error' => 'REGISTRATION_CLOSED'
             ]);
 

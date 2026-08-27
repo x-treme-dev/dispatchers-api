@@ -19,7 +19,7 @@ class AuthController extends Controller
         if (!$isFirstUser) {
             return response()->json([
                 'success' => false,
-                'message' => 'Регистрация закрыта.',
+                'message' => 'Регистрация закрыта',
                 'error' => 'REGISTRATION_CLOSED'
             ], 403);
         }
